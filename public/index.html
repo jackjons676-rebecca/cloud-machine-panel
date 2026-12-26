@@ -1,0 +1,1117 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>سرور ابری من</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080d1a;
+    --card: #111a30;
+    --card2: #0e1628;
+    --line: rgba(255, 255, 255, .08);
+    --text: #e8eefc;
+    --muted: #8b9ab8;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --purple: #8b5cf6;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: "Vazirmatn", "Segoe UI", Tahoma, sans-serif;
+    background:
+      radial-gradient(900px 480px at 88% -10%, rgba(59, 130, 246, .16), transparent 60%),
+      radial-gradient(700px 380px at 4% 110%, rgba(34, 197, 94, .1), transparent 60%),
+      var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    font-size: 13px;
+  }
+  .wrap { max-width: 1480px; margin: 0 auto; padding: 8px 14px 6px; }
+
+  /* header */
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; height: 40px; }
+  .brand { display: flex; align-items: center; gap: 9px; }
+  .logo {
+    width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center;
+    font-size: 18px; background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+    box-shadow: 0 6px 18px rgba(59, 130, 246, .32);
+  }
+  h1 { font-size: 16px; margin: 0; font-weight: 800; }
+  .sub { margin: 0; font-size: 10.5px; color: var(--muted); direction: ltr; text-align: right; }
+  .pill {
+    font-size: 11.5px; font-weight: 700; padding: 5px 12px; border-radius: 999px;
+    background: rgba(148, 163, 184, .12); border: 1px solid var(--line); color: var(--muted);
+    white-space: nowrap;
+  }
+  .pill.live { background: rgba(34, 197, 94, .14); border-color: rgba(34, 197, 94, .35); color: #86efac; }
+  .pill.busy { background: rgba(245, 158, 11, .14); border-color: rgba(245, 158, 11, .35); color: #fcd34d; }
+  .pill.err  { background: rgba(239, 68, 68, .14); border-color: rgba(239, 68, 68, .35); color: #fca5a5; }
+
+  /* 3-column layout */
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(300px, 1.05fr) minmax(280px, 1fr) minmax(320px, 1.1fr);
+    gap: 12px;
+    height: calc(100vh - 64px);
+    align-items: stretch;
+  }
+  .col { display: flex; flex-direction: column; gap: 12px; overflow: auto; padding-inline-end: 2px; }
+  .col::-webkit-scrollbar { width: 6px; }
+  .col::-webkit-scrollbar-thumb { background: rgba(148,163,184,.28); border-radius: 3px; }
+
+  .card {
+    background: linear-gradient(180deg, var(--card), var(--card2));
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 14px;
+    box-shadow: 0 14px 40px rgba(0, 0, 0, .32);
+  }
+
+  /* hero */
+  .hero { text-align: center; padding: 16px 14px 12px; }
+  .hero-icon {
+    width: 52px; height: 52px; margin: 0 auto 8px; border-radius: 50%;
+    display: grid; place-items: center; font-size: 25px;
+    background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.14), rgba(255,255,255,.03));
+    border: 1px solid var(--line); transition: all .3s ease;
+  }
+  .hero-icon.live { box-shadow: 0 0 0 6px rgba(34, 197, 94, .1), 0 0 30px rgba(34, 197, 94, .32); border-color: rgba(34,197,94,.4); }
+  .hero-icon.busy { animation: pulse 1.6s ease-in-out infinite; border-color: rgba(245, 158, 11, .4); }
+  .hero-icon.err { border-color: rgba(239, 68, 68, .45); box-shadow: 0 0 24px rgba(239, 68, 68, .22); }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+  .hero h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+  .state-desc { margin: 0 auto; max-width: 460px; color: var(--muted); font-size: 12px; line-height: 1.85; min-height: 22px; }
+
+  .progress { height: 7px; background: rgba(148, 163, 184, .14); border-radius: 999px; overflow: hidden; margin: 12px 0 3px; }
+  .progress .bar { height: 100%; width: 0%; border-radius: 999px; background: linear-gradient(90deg, #3b82f6, #22c55e); transition: width .5s ease; }
+  .progress-info { font-size: 10.5px; color: var(--muted); margin-bottom: 4px; }
+  .steps {
+    text-align: right; margin: 6px 0 2px; max-height: 96px; overflow: auto;
+    border: 1px solid var(--line); border-radius: 10px; padding: 5px 8px; background: rgba(0,0,0,.18);
+    font-size: 11px; line-height: 1.85;
+  }
+  .steps::-webkit-scrollbar { width: 5px; }
+  .steps::-webkit-scrollbar-thumb { background: rgba(148,163,184,.3); border-radius: 3px; }
+  .step { display: flex; gap: 6px; align-items: baseline; color: var(--muted); }
+  .step .ic { width: 14px; flex: none; text-align: center; }
+  .step.done { color: #93c5fd; }
+  .step.done .ic { color: #4ade80; }
+  .step.now { color: #fff; font-weight: 700; }
+  .step.now .ic { display: inline-block; animation: spin 1.2s linear infinite; color: #fbbf24; }
+  .step.fail { color: #fca5a5; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 10px; }
+  .stat { background: rgba(148, 163, 184, .07); border: 1px solid var(--line); border-radius: 10px; padding: 6px 4px; display: flex; flex-direction: column; gap: 2px; }
+  .stat .k { font-size: 10px; color: var(--muted); }
+  .stat .v { font-size: 11.5px; font-weight: 700; }
+
+  /* buttons */
+  .btn-primary {
+    width: 100%; border: 0; cursor: pointer; border-radius: 13px; padding: 13px 16px;
+    font-family: inherit; font-size: 16px; font-weight: 800; color: #04210f;
+    background: linear-gradient(135deg, #4ade80, #16a34a);
+    box-shadow: 0 10px 26px rgba(34, 197, 94, .32);
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: transform .15s ease, box-shadow .15s ease, filter .15s ease;
+    flex: none;
+  }
+  .btn-primary:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 14px 32px rgba(34, 197, 94, .42); }
+  .btn-primary:disabled { cursor: not-allowed; filter: grayscale(.35) brightness(.85); box-shadow: none; }
+  .btn-primary .btn-ico { font-size: 19px; }
+  .spinner {
+    width: 16px; height: 16px; border-radius: 50%; border: 3px solid rgba(0,0,0,.25);
+    border-top-color: #04210f; animation: spin .8s linear infinite; display: inline-block;
+  }
+
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; flex: none; }
+  .btn-ghost, .btn-danger, .btn-soft, .btn-link {
+    font-family: inherit; font-size: 12.5px; font-weight: 700; border-radius: 11px; padding: 10px 10px;
+    cursor: pointer; text-decoration: none; text-align: center; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    transition: all .15s ease; border: 1px solid var(--line);
+  }
+  .btn-ghost { background: rgba(59, 130, 246, .12); color: #bfdbfe; }
+  .btn-ghost:hover { background: rgba(59, 130, 246, .22); }
+  .btn-danger { background: rgba(239, 68, 68, .1); color: #fca5a5; border-color: rgba(239, 68, 68, .3); }
+  .btn-danger:hover { background: rgba(239, 68, 68, .2); }
+  .btn-soft { background: rgba(148, 163, 184, .12); color: var(--text); }
+  .btn-soft:hover { background: rgba(148, 163, 184, .2); }
+  .btn-link { background: rgba(34, 197, 94, .1); color: #86efac; border-color: rgba(34, 197, 94, .28); }
+  .btn-link:hover { background: rgba(34, 197, 94, .2); }
+  button:disabled { opacity: .55; cursor: not-allowed; }
+
+  /* machines column */
+  .col-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .col-head h3 { margin: 0; font-size: 14px; font-weight: 800; }
+  .count-badge { font-size: 11px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: rgba(34, 197, 94, .14); color: #86efac; border: 1px solid rgba(34, 197, 94, .3); margin-inline-start: auto; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(34, 197, 94, .18); animation: pulse 1.8s infinite; flex: none; }
+  .m-card {
+    background: rgba(0, 0, 0, .24); border: 1px solid var(--line); border-radius: 12px;
+    padding: 10px; margin-bottom: 8px;
+  }
+  .m-card:last-child { margin-bottom: 0; }
+  .m-top { display: flex; align-items: center; gap: 8px; margin-bottom: 7px; }
+  .m-name { font-family: ui-monospace, Consolas, monospace; font-size: 13px; font-weight: 800; color: #c4b5fd; direction: ltr; }
+  .m-ip { font-family: ui-monospace, Consolas, monospace; font-size: 12.5px; color: #7dd3fc; direction: ltr; margin-inline-start: auto; }
+  .cmd-box {
+    display: flex; align-items: center; gap: 7px; background: rgba(0, 0, 0, .3);
+    border: 1px solid var(--line); border-radius: 9px; padding: 6px 9px; margin-bottom: 6px;
+  }
+  .label { font-size: 10.5px; color: var(--muted); flex: none; }
+  .cmd-box code { font-family: ui-monospace, Consolas, monospace; font-size: 11.5px; color: #d1fae5; direction: ltr; flex: 1; overflow: auto; white-space: nowrap; }
+  .mini {
+    font-family: inherit; font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 8px;
+    border: 1px solid var(--line); background: rgba(148, 163, 184, .14); color: var(--text); cursor: pointer; flex: none;
+  }
+  .mini:hover { background: rgba(148, 163, 184, .26); }
+  .m-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+  .m-actions > * { flex: 1 1 90px; font-size: 11.5px; padding: 7px 6px; border-radius: 9px; }
+  .empty-note { color: var(--muted); font-size: 11.5px; line-height: 1.9; text-align: center; padding: 18px 6px; }
+
+  /* left column tabs */
+  .tabs { display: flex; gap: 6px; }
+  .tab {
+    flex: 1; font-family: inherit; font-size: 12.5px; font-weight: 700; padding: 9px 8px;
+    border-radius: 11px; border: 1px solid var(--line); background: rgba(148, 163, 184, .08);
+    color: var(--muted); cursor: pointer;
+  }
+  .tab.active { background: rgba(59, 130, 246, .16); color: #bfdbfe; border-color: rgba(59, 130, 246, .4); }
+  .panel-body { padding: 4px 2px 2px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field.full { grid-column: 1 / -1; }
+  .field label { font-size: 10.5px; color: var(--muted); }
+  .field input, .secret-row input {
+    font-family: inherit; font-size: 12px; color: var(--text); direction: ltr; text-align: left;
+    background: rgba(0, 0, 0, .3); border: 1px solid var(--line); border-radius: 9px; padding: 7px 9px; outline: none;
+  }
+  .field input:focus, .secret-row input:focus { border-color: rgba(59, 130, 246, .6); box-shadow: 0 0 0 3px rgba(59, 130, 246, .15); }
+  .hint { font-size: 10.5px; color: var(--muted); line-height: 1.8; margin: 8px 0 0; }
+  .btn-row { display: flex; gap: 7px; flex-wrap: wrap; }
+  .btn-row > * { flex: 1 1 120px; font-size: 12px; padding: 9px 8px; }
+
+  .secret-row { padding: 9px 0; border-bottom: 1px dashed var(--line); }
+  .secret-row:last-of-type { border-bottom: 0; }
+  .secret-info { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+  .secret-name { font-family: ui-monospace, Consolas, monospace; font-size: 11px; color: #c4b5fd; direction: ltr; }
+  .secret-label { font-size: 11.5px; font-weight: 700; }
+  .secret-hint { font-size: 10px; color: var(--muted); flex-basis: 100%; line-height: 1.7; }
+  .badge { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+  .badge.ok { background: rgba(34, 197, 94, .14); color: #86efac; border: 1px solid rgba(34, 197, 94, .3); }
+  .badge.no { background: rgba(239, 68, 68, .12); color: #fca5a5; border: 1px solid rgba(239, 68, 68, .28); }
+  .secret-inline { display: flex; gap: 6px; }
+  .secret-inline input { flex: 1; min-width: 0; }
+  .btn-mini-save {
+    font-family: inherit; font-size: 11.5px; font-weight: 700; padding: 7px 11px; border-radius: 9px;
+    border: 1px solid rgba(34, 197, 94, .35); background: rgba(34, 197, 94, .14); color: #86efac; cursor: pointer; flex: none;
+  }
+  .btn-mini-save:hover { background: rgba(34, 197, 94, .25); }
+
+  .chip { font-size: 10px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: rgba(148,163,184,.14); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
+  .chip.live { background: rgba(34,197,94,.14); color: #86efac; border-color: rgba(34,197,94,.32); }
+  .chip.busy { background: rgba(245,158,11,.14); color: #fcd34d; border-color: rgba(245,158,11,.32); }
+  .chip.err { background: rgba(239,68,68,.14); color: #fca5a5; border-color: rgba(239,68,68,.32); }
+  .m-top.clickable { cursor: pointer; }
+  .m-detail { margin-top: 8px; border-top: 1px dashed var(--line); padding-top: 8px; }
+  .m-detail .progress { margin: 6px 0 4px; }
+  .m-detail .m-step-info { font-size: 11px; color: var(--muted); margin-bottom: 5px; line-height: 1.8; }
+  .m-detail .m-step-info b { color: var(--text); font-weight: 700; }
+  .m-err-box { font-size: 11px; color: #fca5a5; background: rgba(239,68,68,.1); border: 1px solid rgba(239,68,68,.3); border-radius: 8px; padding: 6px 8px; margin: 5px 0; line-height: 1.8; }
+  .m-steps { text-align: right; max-height: 128px; overflow: auto; border: 1px solid var(--line); border-radius: 9px; padding: 5px 8px; background: rgba(0,0,0,.2); font-size: 10.5px; line-height: 1.85; margin-bottom: 6px; }
+  .step.fail .ic { color: #f87171; }
+  .m-off { font-size: 11px; color: var(--muted); margin-bottom: 6px; line-height: 1.8; }
+
+  footer { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 10px; color: var(--muted); padding: 0 2px; }
+  footer a { color: #93c5fd; text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  .toast {
+    position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 24px);
+    background: #1e293b; border: 1px solid var(--line); color: var(--text);
+    padding: 10px 18px; border-radius: 11px; font-size: 12.5px; font-weight: 600;
+    box-shadow: 0 14px 34px rgba(0, 0, 0, .5); opacity: 0; pointer-events: none;
+    transition: all .25s ease; max-width: 90vw; text-align: center; z-index: 99;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .toast.ok { border-color: rgba(34, 197, 94, .5); }
+  .toast.err { border-color: rgba(239, 68, 68, .55); }
+
+  @media (max-width: 1020px) {
+    .layout { grid-template-columns: 1fr; height: auto; }
+    .col { overflow: visible; }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo">☁️</div>
+      <div>
+        <h1>سرور ابری من</h1>
+        <p class="sub" id="repoLine">github-cloud-machine · main · gh: —</p>
+      </div>
+    </div>
+    <span class="pill" id="statusPill">در حال بررسی…</span>
+  </header>
+
+  <div class="layout">
+    <!-- right column: status + actions -->
+    <div class="col">
+      <section class="card hero">
+        <div class="hero-icon" id="heroIcon">⚡</div>
+        <h2 id="stateTitle">وضعیت سرور</h2>
+        <p class="state-desc" id="stateDesc">در حال گرفتن وضعیت از گیت‌هاب…</p>
+
+        <div id="progressWrap" hidden>
+          <div class="progress"><div class="bar" id="progressBar"></div></div>
+          <div class="progress-info" id="progressInfo"></div>
+          <div class="steps" id="steps"></div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat"><span class="k">مدت اجرا</span><span class="v" id="elapsed">—</span></div>
+          <div class="stat"><span class="k">باقی‌مانده</span><span class="v" id="remaining">—</span></div>
+          <div class="stat"><span class="k">آخرین بکاپ</span><span class="v" id="lastBackup">—</span></div>
+        </div>
+      </section>
+
+      <button class="btn-primary" id="startBtn">
+        <span class="btn-ico" id="startIco">🚀</span>
+        <span id="startLabel">روشن کردن سرور</span>
+      </button>
+
+      <div class="row" id="dangerRow" hidden>
+        <button class="btn-ghost" id="restartBtn">🔄 ری‌استارت (با بکاپ)</button>
+        <button class="btn-danger" id="stopBtn">⏹ خاموش کردن</button>
+      </div>
+
+      <button class="btn-ghost" id="enableActionsBtn" hidden>🔓 فعال‌سازی اکشن‌های گیت‌هاب</button>
+    </div>
+
+    <!-- middle column: active machines -->
+    <div class="col">
+      <section class="card" style="flex: 1; min-height: 0; display: flex; flex-direction: column;">
+        <div class="col-head">
+          <span class="dot"></span>
+          <h3>ماشین‌های فعال</h3>
+          <span class="count-badge" id="machineCountBadge">۰ آنلاین</span>
+        </div>
+        <div id="machinesList" style="overflow: auto; min-height: 0;"></div>
+      </section>
+    </div>
+
+    <!-- left column: settings / secrets -->
+    <div class="col">
+      <div class="tabs">
+        <button class="tab active" id="tabSettings">⚙️ تنظیمات</button>
+        <button class="tab" id="tabSecrets">🔑 سکرت‌ها</button>
+      </div>
+
+      <section class="card panel-body" id="panelSettings">
+        <div class="grid">
+          <div class="field full"><label>آدرس ریپو (owner/name) — فورک‌شده‌ات</label><input id="cfgRepo" placeholder="username/github-cloud-machine"></div>
+          <div class="field full"><label>ریپوی قالب (برای دکمه فورک — owner/name)</label><input id="cfgTemplateRepo" placeholder="sadeghbiglar/github-cloud-machine"></div>
+          <div class="field"><label>حساب gh (خالی = حساب فعال)</label><input id="cfgAccount" placeholder="(فعال)"></div>
+          <div class="field"><label>ریپوی پروژه (اختیاری)</label><input id="cfgProjectRepo" placeholder="owner/project"></div>
+          <div class="field"><label>پیشوند نام ماشین‌ها</label><input id="cfgBaseName" placeholder="box"></div>
+          <div class="field"><label>تعداد ماشین‌ها (۱ تا ۱۰)</label><input id="cfgMachineCount" type="number" min="1" max="10" placeholder="1"></div>
+          <div class="field"><label>نام کاربری SSH</label><input id="cfgSshUser" placeholder="runner"></div>
+          <div class="field"><label>رمز SSH (محلی)</label><input id="cfgPassword" type="password" placeholder="رمز سرور" autocomplete="off"></div>
+          <div class="field"><label>پورت 9Router</label><input id="cfgPortRouter" type="number" placeholder="20128"></div>
+          <div class="field"><label>مدت هر اجرا (دقیقه)</label><input id="cfgTimeout" type="number" placeholder="330"></div>
+          <div class="field"><label>فایل ورک‌فلو</label><input id="cfgWorkflow" placeholder="machine.yml"></div>
+          <div class="field"><label>شاخه (branch)</label><input id="cfgBranch" placeholder="main"></div>
+        </div>
+        <div class="btn-row">
+          <button class="btn-soft" id="saveCfgBtn">💾 ذخیره تنظیمات</button>
+          <button class="btn-ghost" id="forkBtn">🍴 فورک قالب به حساب من</button>
+        </div>
+        <p class="hint">پروژه‌ی <code>PROJECT_REPO</code> در بوت در <code>/home/runner/workspace</code> کلون می‌شود (اگر Laravel باشد روی پورت ۸۰۰۰ اجرا می‌شود). پوشه
+          <code>~/data</code> هم با بکاپ رفت‌وبرگشت می‌کند. دکمه «خاموش کردن» یعنی تا روشن کردن دستی بعدی، cron هم ماشین نمی‌سازد.</p>
+      </section>
+
+      <section class="card panel-body" id="panelSecrets" hidden>
+        <p class="hint" style="margin-top:0">مقادیر مستقیم در GitHub Actions Secrets ریپوی انتخاب‌شده ثبت می‌شوند؛ مقدار سکرت‌های موجود خوانده نمی‌شود و فقط وضعیت ثبت‌شده/نشده نمایش داده می‌شود.</p>
+        <div class="hint" id="secretsNote" style="color:#fca5a5;line-height:1.9" hidden></div>
+        <div id="secretsList"></div>
+        <div class="btn-row" style="margin-top:8px">
+          <button class="btn-soft" id="refreshSecretsBtn">🔄 بازخوانی وضعیت سکرت‌ها</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer>
+    <span>به‌روزرسانی خودکار هر ۳ ثانیه</span>
+    <a id="runLink" target="_blank" rel="noopener" hidden>مشاهده اجرا در گیت‌هاب ↗</a>
+  </footer>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const faNum = new Intl.NumberFormat('fa-IR');
+  const rtf = new Intl.RelativeTimeFormat('fa', { numeric: 'auto' });
+
+  let state = null;
+  let busy = false;
+  let cfgFilled = false;
+  let lastStepsSig = '';
+  let lastMachinesSig = '';
+  let toastTimer = null;
+  let secretNames = new Set();
+  let secretsLoadedFor = '';
+
+  const SECRET_DEFS = [
+    { name: 'TAILSCALE_AUTHKEY', label: 'Tailscale Auth Key', hint: 'از Tailscale → Settings → Keys — باید Reusable باشد' },
+    { name: 'RUNNER_PASSWORD', label: 'رمز SSH کاربر runner', hint: 'همچنین رمز user/pass دیتابیس‌ها و pgAdmin' },
+    { name: 'HERMES_CUSTOM_API_KEY', label: 'کلید API محلی 9Router (برای Hermes)', hint: 'همان Default Key در دیتابیس 9Router — از داشبورد 9Router → API Keys (یا seed/9router/data.sqlite → جدول apiKeys) بردار و اینجا وارد کن' },
+    { name: 'TELEGRAM_ALLOWED_USERS', label: 'آی‌دی عددی تلگرام شما', hint: 'از @userinfobot — چند نفر با کاما جدا شوند' },
+    { name: 'MY_PAT', label: 'GitHub PAT (repo + workflow)', hint: 'برای push بکاپ‌ها، خاموشی تمیز، کلون پروژه خصوصی و GitHub MCP' },
+    { name: 'TAILSCALE_API_KEY', label: 'Tailscale API Key (اختیاری)', hint: 'برای پاک کردن نودهای جامانده در Tailscale' },
+  ];
+
+  function toast(msg, kind = 'info') {
+    const el = $('toast');
+    el.textContent = msg;
+    el.className = 'toast show ' + kind;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => (el.className = 'toast ' + kind), 3800);
+  }
+
+  async function api(path, body) {
+    const res = await fetch(path, {
+      method: body !== undefined ? 'POST' : 'GET',
+      headers: body !== undefined ? { 'Content-Type': 'application/json' } : {},
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    const j = await res.json().catch(() => ({ ok: false, error: 'پاسخ نامعتبر از سرور' }));
+    if (!res.ok || j.ok === false) throw new Error(j.error || 'HTTP ' + res.status);
+    return j;
+  }
+
+  function fmtDur(sec) {
+    sec = Math.max(0, Math.round(sec));
+    const h = Math.floor(sec / 3600);
+    const m = Math.floor((sec % 3600) / 60);
+    if (h > 0) return `${faNum.format(h)}س ${faNum.format(m)}د`;
+    if (m > 0) return `${faNum.format(m)} دقیقه`;
+    return `${faNum.format(sec)} ثانیه`;
+  }
+
+  function timeAgo(iso) {
+    if (!iso) return '—';
+    const diff = (new Date(iso).getTime() - Date.now()) / 1000;
+    const abs = Math.abs(diff);
+    if (abs < 60) return rtf.format(Math.round(diff), 'second');
+    if (abs < 3600) return rtf.format(Math.round(diff / 60), 'minute');
+    if (abs < 86400) return rtf.format(Math.round(diff / 3600), 'hour');
+    return rtf.format(Math.round(diff / 86400), 'day');
+  }
+
+  function cleanStepName(n) {
+    return String(n || '').replace(/^\s*\d+[a-z]?\.\s*/i, '').trim() || n;
+  }
+
+  function renderSteps(steps, curName) {
+    const box = $('steps');
+    const sig = steps.map((s) => s.number + s.status + s.conclusion).join('|') + '|' + (curName || '');
+    if (sig === lastStepsSig) return;
+    lastStepsSig = sig;
+    box.innerHTML = '';
+    let curEl = null;
+    for (const s of steps) {
+      const row = document.createElement('div');
+      const done = s.status === 'completed';
+      const failed = done && !['success', 'skipped'].includes(s.conclusion);
+      const now = s.status === 'in_progress';
+      row.className = 'step' + (done ? (failed ? ' fail' : ' done') : '') + (now ? ' now' : '');
+      const ic = failed ? '✕' : s.conclusion === 'skipped' ? '–' : done ? '✓' : now ? '◌' : '○';
+      row.innerHTML = `<span class="ic">${ic}</span><span></span>`;
+      row.lastChild.textContent = cleanStepName(s.name);
+      box.appendChild(row);
+      if (now) curEl = row;
+    }
+    if (curEl) curEl.scrollIntoView({ block: 'nearest' });
+  }
+
+  const expandedMachines = new Set();
+  const autoExpanded = new Set();
+
+  function chipInfo(run) {
+    if (!run) return null;
+    if (run.status === 'in_progress') return { text: 'در حال اجرا', cls: 'busy' };
+    if (run.status === 'queued') return { text: 'در صف', cls: 'busy' };
+    if (run.status === 'completed') {
+      if (run.conclusion === 'success') return { text: 'موفق', cls: 'live' };
+      if (run.conclusion === 'skipped') return { text: 'رد شده', cls: '' };
+      return { text: 'ناموفق', cls: 'err' };
+    }
+    return { text: run.status || '—', cls: '' };
+  }
+
+  function renderMachines(s, cfg) {
+    const list = $('machinesList');
+    const runs = s.machineRuns || [];
+    const online = s.machines || [];
+
+    // auto-expand a machine whose run failed, once
+    for (const r of runs) {
+      if (r.failedStep && !autoExpanded.has('m' + r.index)) {
+        autoExpanded.add('m' + r.index);
+        expandedMachines.add('m' + r.index);
+      }
+    }
+
+    const onlineByIndex = new Map(online.map((m) => [m.index, m]));
+    const entries = [];
+    for (const r of runs) {
+      entries.push({
+        key: 'm' + r.index,
+        name: r.name,
+        run: r,
+        online: onlineByIndex.get(r.index) || null,
+      });
+    }
+    for (const m of online) {
+      if (!runs.some((r) => r.index === m.index)) {
+        entries.push({ key: 'm' + m.index, name: m.name, run: null, online: m });
+      }
+    }
+
+    const sig = JSON.stringify({
+      exp: [...expandedMachines],
+      e: entries.map((e) => [
+        e.name,
+        e.online ? e.online.ip : null,
+        e.run
+          ? [e.run.status, e.run.conclusion, e.run.currentStep, e.run.failedStep, e.run.stepsDone, e.run.stepsTotal, e.run.progress]
+          : null,
+      ]),
+      r: cfg.ports.router,
+      p: cfg.password,
+      u: cfg.sshUser,
+      runId: s.runsSource ? s.runsSource.id : null,
+    });
+    if (sig === lastMachinesSig) return;
+    lastMachinesSig = sig;
+    list.innerHTML = '';
+
+    if (!entries.length) {
+      const p = document.createElement('div');
+      p.className = 'empty-note';
+      p.textContent = 'هیچ ماشینی آنلاین نیست و اجرای اخیری هم وجود ندارد. با دکمه «روشن کردن سرور» یکی بالا بیار.';
+      list.appendChild(p);
+      return;
+    }
+
+    for (const e of entries) {
+      const m = e.online;
+      const r = e.run;
+      const expanded = expandedMachines.has(e.key);
+      const card = document.createElement('div');
+      card.className = 'm-card';
+
+      const top = document.createElement('div');
+      top.className = 'm-top' + (r ? ' clickable' : '');
+      const name = document.createElement('span');
+      name.className = 'm-name';
+      name.textContent = e.name;
+      top.append(name);
+      if (r) {
+        const ch = chipInfo(r);
+        const chip = document.createElement('span');
+        chip.className = 'chip ' + (ch.cls || '');
+        chip.textContent = ch.text;
+        top.append(chip);
+        const chev = document.createElement('span');
+        chev.className = 'm-ip';
+        chev.style.color = '#8b9ab8';
+        chev.textContent = expanded ? '▾' : '▸';
+        top.append(chev);
+        top.title = 'برای دیدن جزئیات مراحل و خطاها کلیک کن';
+        top.addEventListener('click', () => {
+          if (expandedMachines.has(e.key)) expandedMachines.delete(e.key);
+          else expandedMachines.add(e.key);
+          render(state);
+        });
+      }
+      if (m) {
+        const ip = document.createElement('span');
+        ip.className = 'm-ip';
+        ip.textContent = m.ip;
+        if (!r) top.append(ip);
+      }
+      card.append(top);
+
+      if (r) {
+        const brief = document.createElement('div');
+        brief.className = 'm-off';
+        if (r.status === 'in_progress' && r.currentStep) {
+          brief.textContent = `مرحله ${faNum.format(Math.min(r.stepsDone + 1, Math.max(r.stepsTotal, 1)))} از ${faNum.format(r.stepsTotal)}: ${cleanStepName(r.currentStep)}`;
+        } else if (r.failedStep) {
+          brief.style.color = '#fca5a5';
+          brief.textContent = `خطا در مرحله: ${cleanStepName(r.failedStep)}`;
+        } else if (r.status === 'queued') {
+          brief.textContent = 'در صف شروع';
+        } else if (r.status === 'completed') {
+          brief.textContent = r.conclusion === 'success' ? 'اجرا با موفقیت تمام شد' : `پایان: ${r.conclusion || '—'}`;
+        }
+        card.append(brief);
+      }
+
+      if (r && expanded) {
+        const det = document.createElement('div');
+        det.className = 'm-detail';
+
+        const pr = document.createElement('div');
+        pr.className = 'progress';
+        const bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.width = (r.progress || 0) + '%';
+        pr.append(bar);
+        det.append(pr);
+
+        const inf = document.createElement('div');
+        inf.className = 'm-step-info';
+        const b = document.createElement('b');
+        b.textContent = `${faNum.format(r.stepsDone)} از ${faNum.format(r.stepsTotal)} مرحله`;
+        inf.append('پیشرفت: ', b);
+        if (r.currentStep) inf.append(' — فعلی: ' + cleanStepName(r.currentStep));
+        det.append(inf);
+
+        if (r.failedStep) {
+          const err = document.createElement('div');
+          err.className = 'm-err-box';
+          err.textContent = `✕ خطا در مرحله «${cleanStepName(r.failedStep)}»` + (r.conclusion ? ` (${r.conclusion})` : '') + ' — لاگ کامل را در گیت‌هاب ببین.';
+          det.append(err);
+        }
+
+        const stBox = document.createElement('div');
+        stBox.className = 'm-steps';
+        for (const stp of r.steps || []) {
+          const row = document.createElement('div');
+          const done = stp.status === 'completed';
+          const failed = done && stp.conclusion && !['success', 'skipped'].includes(stp.conclusion);
+          const now = stp.status === 'in_progress';
+          row.className = 'step' + (done ? (failed ? ' fail' : ' done') : '') + (now ? ' now' : '');
+          const icSpan = document.createElement('span');
+          icSpan.className = 'ic';
+          icSpan.textContent = failed ? '✕' : stp.conclusion === 'skipped' ? '–' : done ? '✓' : now ? '◌' : '○';
+          const tx = document.createElement('span');
+          tx.textContent = cleanStepName(stp.name);
+          row.append(icSpan, tx);
+          stBox.append(row);
+        }
+        det.append(stBox);
+
+        if (r.jobUrl) {
+          const jl = document.createElement('a');
+          jl.className = 'btn-link';
+          jl.style.fontSize = '11.5px';
+          jl.style.padding = '6px 8px';
+          jl.target = '_blank';
+          jl.rel = 'noopener';
+          jl.href = r.jobUrl;
+          jl.textContent = 'مشاهده job در گیت‌هاب ↗';
+          det.append(jl);
+        }
+        card.append(det);
+      }
+
+      if (m) {
+        const cmd = document.createElement('div');
+        cmd.className = 'cmd-box';
+        const lbl = document.createElement('span');
+        lbl.className = 'label';
+        lbl.textContent = 'SSH';
+        const code = document.createElement('code');
+        code.textContent = m.ssh;
+        const copy = document.createElement('button');
+        copy.className = 'mini';
+        copy.textContent = 'کپی';
+        copy.addEventListener('click', () => copyText(m.ssh));
+        cmd.append(lbl, code, copy);
+        card.append(cmd);
+        if (cfg.password) {
+          const pcmd = document.createElement('div');
+          pcmd.className = 'cmd-box';
+          const plbl = document.createElement('span');
+          plbl.className = 'label';
+          plbl.textContent = 'رمز';
+          const pcode = document.createElement('code');
+          pcode.textContent = cfg.password;
+          const pcopy = document.createElement('button');
+          pcopy.className = 'mini';
+          pcopy.textContent = 'کپی';
+          pcopy.addEventListener('click', () => copyText(cfg.password));
+          pcmd.append(plbl, pcode, pcopy);
+          card.append(pcmd);
+        }
+        const acts = document.createElement('div');
+        acts.className = 'm-actions';
+        const sshBtn = document.createElement('button');
+        sshBtn.className = 'btn-soft';
+        sshBtn.textContent = '💻 ترمینال';
+        sshBtn.addEventListener('click', async () => {
+          try {
+            await api('/api/ssh', { name: m.name });
+            toast('ترمینال SSH باز شد', 'ok');
+          } catch (err) {
+            toast(err.message, 'err');
+          }
+        });
+        const routerLink = document.createElement('a');
+        routerLink.className = 'btn-link';
+        routerLink.target = '_blank';
+        routerLink.rel = 'noopener';
+        routerLink.href = m.router;
+        routerLink.textContent = '🔀 9Router';
+        const pgLink = document.createElement('a');
+        pgLink.className = 'btn-link';
+        pgLink.target = '_blank';
+        pgLink.rel = 'noopener';
+        pgLink.href = m.pgadmin;
+        pgLink.textContent = '🛠 pgAdmin';
+        acts.append(sshBtn, routerLink, pgLink);
+        if (m.laravel) {
+          const lvLink = document.createElement('a');
+          lvLink.className = 'btn-link';
+          lvLink.target = '_blank';
+          lvLink.rel = 'noopener';
+          lvLink.href = m.laravel;
+          lvLink.textContent = '🌐 Laravel :8000';
+          acts.append(lvLink);
+        }
+        const stopOne = document.createElement('button');
+        stopOne.className = 'btn-danger';
+        if (m.stopping) {
+          stopOne.textContent = '⏳ در حال خاموش شدن…';
+          stopOne.disabled = true;
+        } else {
+          stopOne.textContent = '⏹ خاموش کردن';
+          stopOne.addEventListener('click', async () => {
+            if (!confirm(`ماشین ${m.name} خاموش بشه؟ بکاپ همین ماشین گرفته می‌شه و بقیه روشن می‌مونن.`)) return;
+            try {
+              const res = await api('/api/stop-machine', { name: m.name });
+              toast(res.message || 'درخواست خاموشی ارسال شد', 'ok');
+              await refresh();
+            } catch (err) {
+              toast(err.message, 'err');
+            }
+          });
+        }
+        acts.append(stopOne);
+        card.append(acts);
+      } else {
+        const off = document.createElement('div');
+        off.className = 'm-off';
+        off.textContent = 'این ماشین هنوز آنلاین نیست (Tailscale وصل نشده یا خاموش شده).';
+        card.append(off);
+      }
+
+      list.appendChild(card);
+    }
+  }
+
+  async function copyText(text) {
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      toast('کپی شد ✅', 'ok');
+    } catch {
+      toast('کپی ناموفق بود', 'err');
+    }
+  }
+
+  function render(s) {
+    if (!s) return;
+    const m = s.machine;
+    const ts = s.tailscale || {};
+    const machines = s.machines || [];
+    const st = m.state;
+    const run = m.run;
+    const cfg = s.config;
+    const repoErr = s.repoError || null;
+    const ghLogin = (s.github && s.github.login) || '—';
+
+    $('repoLine').textContent = `${cfg.repo} · ${cfg.branch} · gh: ${ghLogin}${s.profile ? ' · ⚙ ' + s.profile : ''}`;
+
+    const pill = $('statusPill');
+    const heroIcon = $('heroIcon');
+    heroIcon.className = 'hero-icon';
+    pill.className = 'pill';
+    let title = '', desc = '', pillText = '';
+    const runs = s.machineRuns || [];
+    const curRun = runs.find((r) => r.status === 'in_progress');
+    const curStep = curRun && curRun.currentStep
+      ? `${curRun.name}: ${cleanStepName(curRun.currentStep)}`
+      : m.currentStep
+      ? cleanStepName(m.currentStep)
+      : '';
+    const onlineCount = ts.onlineCount || 0;
+    const expected = m.expectedMachines || cfg.machineCount;
+
+    if (repoErr) {
+      pillText = 'ریپو در دسترس نیست'; pill.classList.add('err');
+      title = 'ریپوی تنظیم‌شده در دسترس نیست';
+      desc = repoErr.message;
+      heroIcon.textContent = '⚠️'; heroIcon.classList.add('err');
+    } else if (m.restarting) {
+      pillText = 'ری‌استارت'; pill.classList.add('busy');
+      title = 'ری‌استارت در جریان است…';
+      desc = 'ابتدا بکاپ گرفته و ماشین‌های فعلی خاموش می‌شوند، سپس ماشین‌های جدید روشن می‌شوند.';
+      heroIcon.textContent = '🔄'; heroIcon.classList.add('busy');
+    } else if (st === 'live') {
+      pillText = 'روشن و آماده'; pill.classList.add('live');
+      title = onlineCount > 1 ? `${faNum.format(onlineCount)} ماشین روشن است ✅` : 'سرور روشن است ✅';
+      desc = 'از ستون وسط با SSH وصل شو یا سرویس‌ها را باز کن.';
+      heroIcon.textContent = '🟢'; heroIcon.classList.add('live');
+    } else if (st === 'starting') {
+      pillText = onlineCount ? 'در حال آماده‌سازی' : 'در حال روشن شدن'; pill.classList.add('busy');
+      title = onlineCount ? 'SSH آماده است — سرویس‌ها در حال بالا آمدن…' : 'در حال روشن شدن سرور…';
+      desc = (curStep ? `مرحله: ${curStep} — ` : '') +
+        `بوت کامل حدود ۸ تا ۱۴ دقیقه${onlineCount ? ` (${faNum.format(onlineCount)} از ${faNum.format(expected)} آنلاین)` : ''}.`;
+      heroIcon.textContent = '⚙️'; heroIcon.classList.add('busy');
+    } else if (st === 'queued') {
+      pillText = 'در صف'; pill.classList.add('busy');
+      title = 'در صف اجرا';
+      desc = 'اجرای قبلی در حال اتمام است؛ به‌محض آزاد شدن، ماشین‌های جدید شروع می‌شوند.';
+      heroIcon.textContent = '⏳'; heroIcon.classList.add('busy');
+    } else if (st === 'stopping') {
+      pillText = 'در حال خاموشی'; pill.classList.add('busy');
+      title = 'در حال خاموش شدن تمیز…';
+      desc = 'در حال بکاپ‌گیری از وضعیت ماشین‌ها و خروج از Tailscale.';
+      heroIcon.textContent = '🛑'; heroIcon.classList.add('busy');
+    } else if (st === 'failed') {
+      pillText = 'اجرای ناموفق'; pill.classList.add('err');
+      title = 'آخرین اجرا ناموفق بود';
+      desc = 'جزئیات را در گیت‌هاب ببین (لینک پایین) و دوباره روشن کن.';
+      heroIcon.textContent = '⚠️'; heroIcon.classList.add('err');
+    } else if (s.tailnetOnly) {
+      pillText = 'خاموش'; title = 'سرور خاموش است';
+      desc = `نودی با پیشوند «${cfg.baseName}» در Tailscale آنلاین است، ولی در ریپوی این پروفایل اجرایی وجود ندارد — احتمالاً مال پروفایل یا ریپوی دیگری است. در ⚙️ تنظیمات «پیشوند نام ماشین‌ها» را یکتا کن (مثلاً ${s.profile || 'profile2'}).`;
+      heroIcon.textContent = '⚡';
+    } else {
+      if (m.manualStop) {
+        pillText = 'خاموش (دستی)'; title = 'سرور خاموش است (دستی)';
+        desc = 'خودت خاموشش کردی؛ اجرای زمان‌بندی‌شده (هر ۶ ساعت) تا وقتی «روشن کردن سرور» را بزنی ماشینی نمی‌سازد.';
+      } else {
+        pillText = 'خاموش'; title = 'سرور خاموش است';
+        desc = 'برای روشن کردن و شروع کار، دکمه پایین را بزن.';
+      }
+      heroIcon.textContent = '⚡';
+    }
+    if (ts.error && !machines.length) desc += ' ⚠️ ' + ts.error;
+
+    pill.textContent = pillText;
+    $('stateTitle').textContent = title;
+    $('stateDesc').textContent = desc;
+
+    const showProgress = !repoErr && runs.length > 0 && ['starting', 'stopping', 'live', 'failed'].includes(st);
+    $('progressWrap').hidden = !showProgress;
+    if (showProgress) {
+      const overall = Math.round(runs.reduce((a, r) => a + (r.progress || 0), 0) / runs.length);
+      $('progressBar').style.width = overall + '%';
+      const running = runs.find((r) => r.status === 'in_progress');
+      const okCount = runs.filter((r) => r.status === 'completed' && r.conclusion === 'success').length;
+      $('progressInfo').textContent = running
+        ? `${running.name} — مرحله ${faNum.format(Math.min(running.stepsDone + 1, Math.max(running.stepsTotal, 1)))} از ${faNum.format(running.stepsTotal)} — جزئیات هر ماشین در ستون وسط`
+        : `پیشرفت کل ${faNum.format(overall)}٪ — ${faNum.format(okCount)} از ${faNum.format(runs.length)} ماشین موفق — جزئیات در ستون وسط`;
+      $('steps').hidden = true;
+    }
+
+    $('elapsed').textContent = run ? fmtDur(run.elapsedSec) : '—';
+    $('remaining').textContent = run ? fmtDur(run.remainingSec) : '—';
+    $('lastBackup').textContent = m.lastRun ? timeAgo(m.lastRun.updated_at || m.lastRun.created_at) : '—';
+
+    const btn = $('startBtn');
+    const label = $('startLabel');
+    const ico = $('startIco');
+    const startText = cfg.machineCount > 1 ? `روشن کردن ${faNum.format(cfg.machineCount)} ماشین` : 'روشن کردن سرور';
+    let disabled = false, text = startText, iconHtml = '🚀', spinning = false;
+    if (busy) { disabled = true; text = 'در حال ارسال درخواست…'; spinning = true; }
+    else if (repoErr) { disabled = true; text = 'ریپو در دسترس نیست'; iconHtml = '⚠️'; }
+    else if (m.restarting) { disabled = true; text = 'ری‌استارت در جریان…'; spinning = true; }
+    else if (st === 'starting') { disabled = true; text = 'در حال روشن شدن…'; spinning = true; }
+    else if (st === 'stopping') { disabled = true; text = 'در حال خاموش شدن…'; spinning = true; }
+    else if (st === 'queued') { disabled = true; text = 'در صف روشن شدن…'; spinning = true; }
+    else if (st === 'live') { disabled = true; text = 'سرور روشن است'; iconHtml = '🟢'; }
+    btn.disabled = disabled;
+    label.textContent = text;
+    ico.innerHTML = spinning ? '<span class="spinner"></span>' : iconHtml;
+
+    $('dangerRow').hidden = !(run || m.restarting);
+    $('stopBtn').disabled = busy || m.restarting || st === 'stopping';
+    $('restartBtn').disabled = busy || m.restarting || st === 'stopping';
+
+    const canEnable = !!repoErr && ['actions_disabled', 'workflow_disabled', 'workflow_not_found'].includes(repoErr.kind);
+    $('enableActionsBtn').hidden = !canEnable;
+    $('enableActionsBtn').disabled = busy;
+
+    $('machineCountBadge').textContent = `${faNum.format(onlineCount)} آنلاین${runs.length ? ' / ' + faNum.format(runs.length) + ' در اجرا' : ''}`;
+    renderMachines(s, cfg);
+
+    const rl = $('runLink');
+    const url = (run && run.html_url) || (m.lastRun && m.lastRun.html_url);
+    if (url) { rl.href = url; rl.hidden = false; } else { rl.hidden = true; }
+
+    if (!cfgFilled && s.config) {
+      cfgFilled = true;
+      const c = s.config;
+      $('cfgRepo').value = c.repo || '';
+      $('cfgTemplateRepo').value = c.templateRepo || '';
+      $('cfgAccount').value = c.account || '';
+      $('cfgProjectRepo').value = c.projectRepo || '';
+      $('cfgBaseName').value = c.baseName || '';
+      $('cfgMachineCount').value = c.machineCount;
+      $('cfgSshUser').value = c.sshUser || '';
+      $('cfgPassword').value = c.password || '';
+      $('cfgPortRouter').value = c.ports.router;
+      $('cfgTimeout').value = c.timeoutMinutes;
+      $('cfgWorkflow').value = c.workflow || '';
+      $('cfgBranch').value = c.branch || '';
+    }
+
+    if (secretsLoadedFor !== cfg.repo + '|' + cfg.machineCount) {
+      secretsLoadedFor = cfg.repo + '|' + cfg.machineCount;
+      renderSecrets(cfg);
+      refreshSecrets(true);
+    }
+  }
+
+  function secretDefsFor(cfg) {
+    const defs = SECRET_DEFS.slice();
+    const n = Math.max(1, Number(cfg.machineCount) || 1);
+    for (let i = 1; i <= n; i++) {
+      defs.push({
+        name: `TELEGRAM_BOT_TOKEN_${i}`,
+        label: `توکن ربات تلگرام ماشین ${faNum.format(i)}`,
+        hint: `از @BotFather — ربات مخصوص ${cfg.baseName}-${i} (اختیاری؛ بدون آن گیت‌وی تلگرام آن ماشین بالا نمی‌آید)`,
+      });
+    }
+    if (n === 1) {
+      defs.push({
+        name: 'TELEGRAM_BOT_TOKEN',
+        label: 'توکن ربات تلگرام (نام جایگزین)',
+        hint: 'فقط برای ماشین ۱ استفاده می‌شود (جایگزین TELEGRAM_BOT_TOKEN_1)',
+      });
+    }
+    return defs;
+  }
+
+  function renderSecrets(cfg) {
+    const box = $('secretsList');
+    box.innerHTML = '';
+    for (const def of secretDefsFor(cfg)) {
+      const row = document.createElement('div');
+      row.className = 'secret-row';
+
+      const info = document.createElement('div');
+      info.className = 'secret-info';
+      const lb = document.createElement('span');
+      lb.className = 'secret-label';
+      lb.textContent = def.label;
+      const nm = document.createElement('span');
+      nm.className = 'secret-name';
+      nm.textContent = def.name;
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.dataset.secretBadge = def.name;
+      const hint = document.createElement('span');
+      hint.className = 'secret-hint';
+      hint.textContent = def.hint;
+      info.append(lb, nm, badge, hint);
+
+      const inline = document.createElement('div');
+      inline.className = 'secret-inline';
+      const input = document.createElement('input');
+      input.type = 'password';
+      input.placeholder = 'مقدار جدید…';
+      input.autocomplete = 'off';
+      const save = document.createElement('button');
+      save.className = 'btn-mini-save';
+      save.textContent = 'ذخیره';
+      save.addEventListener('click', async () => {
+        const val = input.value;
+        if (!val) { toast('مقدار را وارد کن', 'err'); return; }
+        save.disabled = true;
+        try {
+          const r = await api('/api/secrets', { name: def.name, value: val });
+          applySecretNames(r.secrets || []);
+          $('secretsNote').hidden = true;
+          input.value = '';
+          toast(`سکرت ${def.name} ثبت شد ✅`, 'ok');
+        } catch (e) {
+          toast(e.message, 'err');
+        } finally {
+          save.disabled = false;
+        }
+      });
+      inline.append(input, save);
+
+      row.append(info, inline);
+      box.appendChild(row);
+    }
+    applySecretNames([...secretNames].map((n) => ({ name: n })));
+  }
+
+  function applySecretNames(list) {
+    secretNames = new Set(list.map((s) => String(s.name).toUpperCase()));
+    document.querySelectorAll('[data-secret-badge]').forEach((b) => {
+      const has = secretNames.has(b.dataset.secretBadge.toUpperCase());
+      b.className = 'badge ' + (has ? 'ok' : 'no');
+      b.textContent = has ? 'ثبت شده ✓' : 'ثبت نشده';
+    });
+  }
+
+  async function refreshSecrets(silent = false) {
+    try {
+      const r = await api('/api/secrets?_=' + Date.now());
+      applySecretNames(r.secrets || []);
+      $('secretsNote').hidden = true;
+      if (!silent) toast('وضعیت سکرت‌ها به‌روز شد', 'ok');
+    } catch (e) {
+      $('secretsNote').textContent = 'وضعیت سکرت‌ها خوانده نشد: ' + e.message;
+      $('secretsNote').hidden = false;
+      applySecretNames([]);
+      if (!silent) toast(e.message, 'err');
+    }
+  }
+
+  let refreshing = false;
+  async function refresh() {
+    if (refreshing) return;
+    refreshing = true;
+    try {
+      state = await api('/api/state?_=' + Date.now());
+      render(state);
+    } catch (e) {
+      $('statusPill').className = 'pill err';
+      $('statusPill').textContent = 'خطای اتصال';
+      $('stateDesc').textContent = 'خطا در ارتباط با GitHub: ' + e.message;
+    } finally {
+      refreshing = false;
+    }
+  }
+
+  async function doAction(path, body, confirmMsg) {
+    if (busy) return;
+    if (confirmMsg && !confirm(confirmMsg)) return;
+    busy = true;
+    render(state);
+    try {
+      const r = await api(path, body);
+      toast(r.message || 'انجام شد', 'ok');
+      await refresh();
+    } catch (e) {
+      toast(e.message || String(e), 'err');
+    } finally {
+      busy = false;
+      render(state);
+    }
+  }
+
+  $('startBtn').addEventListener('click', () => doAction('/api/start', {}));
+  $('stopBtn').addEventListener('click', () =>
+    doAction('/api/stop', {}, 'ماشین‌ها خاموش بشن؟ قبل از خاموشی بکاپ گرفته می‌شود.')
+  );
+  $('restartBtn').addEventListener('click', () =>
+    doAction(
+      '/api/restart',
+      {},
+      'ری‌استارت کنم؟ ابتدا بکاپ گرفته می‌شود، بعد ماشین‌های جدید روشن می‌شوند (چند دقیقه طول می‌کشد).'
+    )
+  );
+
+  $('saveCfgBtn').addEventListener('click', async () => {
+    try {
+      const cfg = {
+        account: $('cfgAccount').value.trim(),
+        repo: $('cfgRepo').value.trim(),
+        templateRepo: $('cfgTemplateRepo').value.trim(),
+        projectRepo: $('cfgProjectRepo').value.trim(),
+        workflow: $('cfgWorkflow').value.trim(),
+        branch: $('cfgBranch').value.trim(),
+        baseName: $('cfgBaseName').value.trim(),
+        machineCount: Number($('cfgMachineCount').value) || 1,
+        sshUser: $('cfgSshUser').value.trim(),
+        password: $('cfgPassword').value,
+        ports: { router: Number($('cfgPortRouter').value) || 20128 },
+        timeoutMinutes: Number($('cfgTimeout').value) || 330,
+      };
+      state = await api('/api/config', cfg);
+      cfgFilled = false;
+      secretsLoadedFor = '';
+      lastMachinesSig = '';
+      render(state);
+      if (state.repoError) toast('تنظیمات ذخیره شد، ولی ' + state.repoError.message, 'err');
+      else toast('تنظیمات ذخیره شد ✅', 'ok');
+    } catch (e) {
+      toast(e.message, 'err');
+    }
+  });
+
+  $('forkBtn').addEventListener('click', async () => {
+    if (!confirm('یک فورک از ریپوی قالب در حساب فعال gh ساخته شود؟')) return;
+    const btn = $('forkBtn');
+    btn.disabled = true;
+    try {
+      const r = await api('/api/fork', {});
+      $('cfgRepo').value = r.repo;
+      cfgFilled = false;
+      secretsLoadedFor = '';
+      lastMachinesSig = '';
+      toast(r.message || 'فورک ساخته شد ✅', 'ok');
+      await refresh();
+    } catch (e) {
+      toast(e.message, 'err');
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $('refreshSecretsBtn').addEventListener('click', () => refreshSecrets(false));
+
+  $('enableActionsBtn').addEventListener('click', async () => {
+    try {
+      const r = await api('/api/enable-actions', {});
+      toast(r.message || 'اکشن‌ها فعال شد ✅', 'ok');
+      await refresh();
+    } catch (e) {
+      toast(e.message, 'err');
+    }
+  });
+
+  $('tabSettings').addEventListener('click', () => switchTab('settings'));
+  $('tabSecrets').addEventListener('click', () => switchTab('secrets'));
+  function switchTab(which) {
+    const isS = which === 'settings';
+    $('panelSettings').hidden = !isS;
+    $('panelSecrets').hidden = isS;
+    $('tabSettings').classList.toggle('active', isS);
+    $('tabSecrets').classList.toggle('active', !isS);
+  }
+
+  refresh();
+  setInterval(() => {
+    if (!document.hidden) refresh();
+  }, 3000);
+})();
+</script>
+</body>
+</html>

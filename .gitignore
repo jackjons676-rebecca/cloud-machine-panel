@@ -1,0 +1,4 @@
+config.json
+config.*.json
+restart-state*.json
+node_modules/

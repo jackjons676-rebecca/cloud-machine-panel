@@ -244,6 +244,7 @@ start.bat demo --no-open
 | `TELEGRAM_BOT_TOKEN_1` … `_N` | از `@BotFather` → `/newbot` برای هر ماشین یک ربات جدا | برای Hermes |
 | `MY_PAT` | GitHub → Settings → Developer settings → Personal access tokens → Tokens (classic) → Generate → تیک `repo` و `workflow` — **از حساب مالک ریپوی فورک‌شده** (یا حسابی با دسترسی write) | توصیه‌شده |
 | `TAILSCALE_API_KEY` | Tailscale → Settings → API keys → Generate | اختیاری |
+| `ROUTER_SECRETS_JSON` | JSON نگاشت placeholder→کلید واقعی، مثل `{"__TOKENHARBOR_API_KEY__":"<real key>"}` — در داشبورد 9Router به‌جای کلید واقعی همان placeholder را بگذار | اختیاری |
 
 - اگر ذخیره سکرت خطا داد، متن toast دقیقاً می‌گوید چه کاری لازم است (ریپو پیدا نشد / دسترسی ادمین لازم است / مشکل شبکه → دوباره بزن).
 - یادت باشه: سکرت‌ها با فورک منتقل نمی‌شوند؛ در ریپوی فورک‌شده باید یک بار وارد شوند.
@@ -603,6 +604,7 @@ start.bat demo --no-open
 
 ## تغییرات اخیر (Changelog)
 
+- **کلیدهای providerهای 9Router بدون لو رفتن/ماسک شدن:** سکرت جدید `ROUTER_SECRETS_JSON` (JSON از placeholder→کلید واقعی، مثل `{"__TOKENHARBOR_API_KEY__":"sk-..."}`). در داشبورد 9Router به‌جای کلید واقعی همان placeholder را بگذار؛ هر بوت بعد از restore، ورک‌فلو placeholder را در دیتابیس با مقدار واقعی از سکرت جایگزین می‌کند. بکاپ عمومی فقط placeholder را نگه می‌دارد (نه کلید واقعی، نه نسخه ماسک‌شده توسط scrub). ردیف این سکرت به تب 🔑 اضافه شد.
 - **بکاپ WAL-safe برای 9Router:** دیتابیس 9Router در حالت WAL است؛ الان در مرحله ۱۳ با `sqlite3` → `PRAGMA wal_checkpoint(TRUNCATE); VACUUM INTO` بکاپ گرفته می‌شود (قبلاً `cp` ساده بود و تغییرات لحظه‌آخر مثل کمبوی تازه‌ویرایش‌شده می‌توانست در `data.sqlite-wal` جا بماند و از دست برود). هنگام restore هم `-wal`/`-shm` قدیمی پاک می‌شود. کمبوی `code` در `seed/9router/data.sqlite` هم به ۱۳ مدل رایگان `oc` به‌روز شد.
 - **رفع خاموشی فوری بعد از بوت:** چک `MACHINE_STOP` در Keep-Alive حالا فقط نام دقیق متغیر را قبول می‌کند؛ قبلاً متن خطای 403 گیت‌هاب (وقتی توکن اجازه خواندن variables را نداشت) به‌عنوان «درخواست توقف» تفسیر می‌شد و ماشین بلافاصله خاموش می‌شد.
 - **پاک شدن کارت‌های قدیمی:** کارت ماشین‌ها فقط وقتی اجرا فعال است یا ماشینی آنلاین است نمایش داده می‌شود؛ بعد از پایان اجرا لیست خالی می‌شود (نتیجه در هدر/لینک گیت‌هاب).
